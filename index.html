@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WildCoast Explorers | Portfolio by Aon</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        coast: {
+                            50: '#f2f8f9',
+                            100: '#dfeff2',
+                            500: '#3b8b9b',
+                            800: '#1e4b54',
+                            900: '#16363d',
+                        },
+                        sand: {
+                            100: '#fdfbf7',
+                            200: '#f5efe3',
+                            500: '#d4b883',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transitions & custom scrollbar */
+        html { scroll-behavior: smooth; }
+        body { 
+            background-color: #fdfbf7; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fdfbf7; }
+        ::-webkit-scrollbar-thumb { background: #d4b883; border-radius: 10px; }
+        
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Map styling */
+        .map-region {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            fill: #dfeff2;
+            stroke: #3b8b9b;
+            stroke-width: 2;
+        }
+        .map-region:hover {
+            fill: #3b8b9b;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Nav Shadow */
+        .mobile-nav-shadow {
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased font-sans pb-20 md:pb-0 pt-0 md:pt-20">
+
+    <!-- Desktop Header -->
+    <header class="hidden md:flex fixed top-0 w-full bg-sand-100/90 backdrop-blur-md z-50 border-b border-sand-200 transition-all px-8 py-4 justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('home')">
+            <i data-lucide="compass" class="text-coast-500 w-8 h-8"></i>
+            <h1 class="font-serif text-2xl font-bold text-coast-900 tracking-wide">WildCoast</h1>
+        </div>
+        <nav class="flex gap-8 items-center font-medium">
+            <button onclick="navigate('home')" class="hover:text-coast-500 transition">Home</button>
+            <button onclick="document.getElementById('map-section').scrollIntoView()" class="hover:text-coast-500 transition">Interactive Map</button>
+            <button onclick="navigate('about')" class="hover:text-coast-500 transition">About Us</button>
+            <button onclick="openAdmin()" class="bg-coast-800 text-white px-5 py-2 rounded-full hover:bg-coast-900 transition flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Location
+            </button>
+        </nav>
+    </header>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white mobile-nav-shadow z-50 rounded-t-3xl px-6 py-3 flex justify-between items-center">
+        <button onclick="navigate('home')" class="flex flex-col items-center p-2 text-coast-800">
+            <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px] font-semibold">Home</span>
+        </button>
+        <button onclick="navigate('search')" class="flex flex-col items-center p-2 text-gray-400 hover:text-coast-800 transition">
+            <i data-lucide="search" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px] font-semibold">Explore</span>
+        </button>
+        <button onclick="openAdmin()" class="flex flex-col items-center p-3 bg-coast-500 text-white rounded-full -mt-8 shadow-lg shadow-coast-500/30">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+        </button>
+        <button onclick="navigate('map-view')" class="flex flex-col items-center p-2 text-gray-400 hover:text-coast-800 transition">
+            <i data-lucide="map" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px] font-semibold">Map</span>
+        </button>
+        <button onclick="navigate('about')" class="flex flex-col items-center p-2 text-gray-400 hover:text-coast-800 transition">
+            <i data-lucide="users" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px] font-semibold">About</span>
+        </button>
+    </nav>
+
+    <!-- MAIN APP CONTAINER -->
+    <main id="app-container" class="min-h-screen">
+
+        <!-- ================= HOME VIEW ================= -->
+        <div id="view-home" class="view-section active">
+            <!-- Hero -->
+            <section class="relative w-full h-[70vh] md:h-[80vh] flex items-center justify-center rounded-b-[40px] md:rounded-b-[80px] overflow-hidden mx-auto max-w-7xl">
+                <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&q=80" alt="Coastal View" class="absolute inset-0 w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-coast-900/40"></div>
+                
+                <div class="relative z-10 text-center px-6 max-w-3xl">
+                    <span class="text-sand-500 font-bold tracking-widest uppercase text-sm mb-4 block">The Coastal Discovery Project</span>
+                    <h2 class="text-4xl md:text-6xl font-serif text-white mb-6 leading-tight">Preserving & Exploring the Wild Coastline.</h2>
+                    
+                    <!-- Quick Search Bar -->
+                    <div class="bg-white p-2 rounded-full flex items-center shadow-2xl mt-8 max-w-lg mx-auto">
+                        <i data-lucide="search" class="text-gray-400 ml-4"></i>
+                        <input type="text" id="hero-search" placeholder="Search coves, activities, or facilities..." class="flex-1 bg-transparent border-none outline-none px-4 py-3 text-gray-700">
+                        <button onclick="executeSearch()" class="bg-coast-500 text-white px-6 py-3 rounded-full hover:bg-coast-800 transition font-medium">Find</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map Section -->
+            <section id="map-section" class="py-20 px-6 max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-serif text-coast-900 mb-4">Interactive Region Map</h3>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Click on any coastal sector below to explore its hidden gems, facilities, and unique characteristics.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <!-- Stylized SVG Map -->
+                    <div class="bg-coast-50 p-8 rounded-[40px] relative">
+                        <svg viewBox="0 0 400 400" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Abstract Island Shape -->
+                            <path class="map-region" onclick="loadRegion('north')" d="M150,50 C200,30 250,60 280,100 C290,150 250,180 200,180 C150,180 120,150 100,100 C80,60 100,60 150,50 Z"/>
+                            <text x="170" y="120" fill="#1e4b54" class="font-bold pointer-events-none">North Point</text>
+                            
+                            <path class="map-region" onclick="loadRegion('east')" d="M280,100 C320,120 360,180 340,250 C320,300 280,280 250,220 C230,180 250,150 280,100 Z"/>
+                            <text x="280" y="190" fill="#1e4b54" class="font-bold pointer-events-none">East Bays</text>
+
+                            <path class="map-region" onclick="loadRegion('south')" d="M200,180 C250,220 280,280 240,350 C180,380 120,350 100,280 C80,220 150,200 200,180 Z"/>
+                            <text x="150" y="280" fill="#1e4b54" class="font-bold pointer-events-none">South Shores</text>
+                        </svg>
+                        <div class="absolute top-4 right-4 bg-white/80 backdrop-blur px-4 py-2 rounded-full text-xs font-bold text-coast-800 shadow-sm flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-coast-500 animate-pulse"></span> Live Map
+                        </div>
+                    </div>
+
+                    <!-- Region List Preview -->
+                    <div class="space-y-4" id="region-preview-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= REGION VIEW (Area Map equivalent) ================= -->
+        <div id="view-region" class="view-section py-10 px-6 max-w-7xl mx-auto min-h-[80vh]">
+            <button onclick="navigate('home')" class="flex items-center gap-2 text-coast-500 hover:text-coast-800 mb-8 font-medium">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Map
+            </button>
+            
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10 border-b border-sand-200 pb-6">
+                <div>
+                    <h2 id="region-title" class="text-4xl font-serif text-coast-900 mb-2">Region Name</h2>
+                    <p id="region-desc" class="text-gray-600 text-lg">Region description goes here.</p>
+                </div>
+                <div class="bg-sand-100 text-coast-800 px-4 py-2 rounded-lg font-bold mt-4 md:mt-0">
+                    <span id="region-count">0</span> Locations Found
+                </div>
+            </div>
+
+            <div id="region-locations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- ================= LOCATION TEMPLATE VIEW (Beach Page equivalent) ================= -->
+        <div id="view-location" class="view-section pb-20">
+            <!-- Dynamic Image Header -->
+            <div class="relative w-full h-[50vh] md:h-[60vh]">
+                <img id="loc-image" src="" alt="Location" class="w-full h-full object-cover rounded-b-[40px]">
+                <button onclick="navigate('home')" class="absolute top-6 left-6 bg-white/20 backdrop-blur-md p-3 rounded-full text-white hover:bg-white/40 transition">
+                    <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="max-w-4xl mx-auto px-6 -mt-20 relative z-10">
+                <div class="bg-white rounded-[30px] shadow-xl p-8 md:p-12">
+                    <div class="flex flex-col md:flex-row justify-between items-start mb-6 gap-4">
+                        <div>
+                            <span id="loc-region-tag" class="text-coast-500 font-bold text-sm tracking-wider uppercase">Region</span>
+                            <h2 id="loc-title" class="text-4xl md:text-5xl font-serif text-coast-900 mt-2">Location Name</h2>
+                        </div>
+                        <button class="bg-sand-500 text-white px-6 py-3 rounded-full font-bold shadow-lg hover:bg-sand-200 hover:text-coast-900 transition flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i> Get Directions
+                        </button>
+                    </div>
+
+                    <p id="loc-desc" class="text-gray-600 text-lg leading-relaxed mb-10 border-l-4 border-sand-500 pl-4"></p>
+
+                    <div class="grid md:grid-cols-2 gap-10">
+                        <!-- Facilities List -->
+                        <div class="bg-coast-50 p-6 rounded-2xl">
+                            <h3 class="font-serif text-xl text-coast-900 mb-4 flex items-center gap-2">
+                                <i data-lucide="info" class="w-5 h-5 text-coast-500"></i> Facilities
+                            </h3>
+                            <ul id="loc-facilities" class="space-y-3">
+                                <!-- JS injected -->
+                            </ul>
+                        </div>
+
+                        <!-- Activities List -->
+                        <div class="bg-sand-100 p-6 rounded-2xl">
+                            <h3 class="font-serif text-xl text-coast-900 mb-4 flex items-center gap-2">
+                                <i data-lucide="activity" class="w-5 h-5 text-sand-500"></i> Activities
+                            </h3>
+                            <div id="loc-activities" class="flex flex-wrap gap-2">
+                                <!-- JS injected tags -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SEARCH RESULTS VIEW ================= -->
+        <div id="view-search" class="view-section py-10 px-6 max-w-7xl mx-auto min-h-[80vh]">
+            <h2 class="text-3xl font-serif text-coast-900 mb-8">Search & Filter</h2>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-sand-200 mb-10">
+                <div class="grid md:grid-cols-3 gap-4">
+                    <input type="text" id="main-search-input" placeholder="Keyword (e.g. sand, rocks)..." class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 w-full outline-none focus:border-coast-500 transition">
+                    <select id="facility-filter" class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 w-full outline-none focus:border-coast-500 transition">
+                        <option value="">Any Facility</option>
+                        <option value="Parking">Parking</option>
+                        <option value="Restrooms">Restrooms</option>
+                        <option value="Cafe">Cafe</option>
+                        <option value="Lifeguard">Lifeguard</option>
+                    </select>
+                    <button onclick="applyFilters()" class="bg-coast-800 text-white rounded-lg px-4 py-3 font-bold hover:bg-coast-900 transition">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold text-gray-700 mb-6">Results (<span id="search-count">0</span>)</h3>
+            <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- ================= ABOUT US VIEW ================= -->
+        <div id="view-about" class="view-section py-10 px-6 max-w-5xl mx-auto min-h-[80vh]">
+            <div class="text-center mb-16 mt-10">
+                <h2 class="text-5xl font-serif text-coast-900 mb-6">Behind WildCoast</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">We are a small team dedicated to mapping, preserving, and sharing the beauty of our local coastlines respectfully.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <!-- Profile 1 -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm text-center">
+                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-sand-200">
+                    <h3 class="text-xl font-bold text-coast-900">Marcus</h3>
+                    <p class="text-coast-500 text-sm mb-4">Founder & Explorer</p>
+                    <p class="text-gray-600 text-sm">Passionate about marine conservation and finding spots off the beaten path.</p>
+                </div>
+                <!-- Profile 2 -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm text-center">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-sand-200">
+                    <h3 class="text-xl font-bold text-coast-900">Elena</h3>
+                    <p class="text-coast-500 text-sm mb-4">Photographer & Writer</p>
+                    <p class="text-gray-600 text-sm">Documenting the flora and fauna of our shores for future generations.</p>
+                </div>
+                <!-- Profile 3 (Honorary) -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm text-center relative overflow-hidden">
+                    <div class="absolute top-3 right-3 bg-sand-500 text-white text-[10px] px-2 py-1 rounded-full font-bold">HONORARY</div>
+                    <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=400&fit=crop" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-sand-200">
+                    <h3 class="text-xl font-bold text-coast-900">Buster</h3>
+                    <p class="text-coast-500 text-sm mb-4">Chief Morale Officer</p>
+                    <p class="text-gray-600 text-sm">Ensures every cove meets strict standards for stick-chasing suitability.</p>
+                </div>
+            </div>
+
+            <div class="bg-coast-900 rounded-[40px] p-10 md:p-16 text-white text-center">
+                <h3 class="text-3xl font-serif mb-6">Our Partners</h3>
+                <div class="flex flex-wrap justify-center gap-10 opacity-70">
+                    <div class="flex items-center gap-2 text-xl font-bold"><i data-lucide="anchor"></i> OceanTrust</div>
+                    <div class="flex items-center gap-2 text-xl font-bold"><i data-lucide="leaf"></i> GreenShores</div>
+                    <div class="flex items-center gap-2 text-xl font-bold"><i data-lucide="camera"></i> NatureLens</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Admin Form Modal (Demonstrates easy template uploading) -->
+    <div id="admin-modal" class="fixed inset-0 bg-coast-900/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 relative">
+            <button onclick="closeAdmin()" class="absolute top-6 right-6 text-gray-400 hover:text-coast-900">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-serif text-coast-900 mb-2">Upload New Location</h2>
+            <p class="text-gray-500 mb-6 text-sm">This data seamlessly injects into the location template.</p>
+            
+            <form id="add-location-form" class="space-y-4" onsubmit="handleFormSubmit(event)">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Name</label>
+                        <input type="text" id="new-name" required class="w-full bg-gray-50 border border-gray-200 rounded-lg p-3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Region</label>
+                        <select id="new-region" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-3">
+                            <option value="north">North Point</option>
+                            <option value="east">East Bays</option>
+                            <option value="south">South Shores</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Description</label>
+                    <textarea id="new-desc" required class="w-full bg-gray-50 border border-gray-200 rounded-lg p-3 h-24"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Image URL</label>
+                    <input type="text" id="new-img" value="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&q=80" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-3">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Facilities (Comma separated)</label>
+                        <input type="text" id="new-facilities" placeholder="Parking, Restrooms..." class="w-full bg-gray-50 border border-gray-200 rounded-lg p-3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Activities (Comma separated)</label>
+                        <input type="text" id="new-activities" placeholder="Swimming, Hiking..." class="w-full bg-gray-50 border border-gray-200 rounded-lg p-3">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-coast-800 text-white rounded-xl py-4 font-bold hover:bg-coast-900 transition mt-4">
+                    Generate Template Page
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-sand-100 py-10 text-center border-t border-sand-200 mt-20 mb-16 md:mb-0">
+        <div class="flex justify-center items-center gap-2 mb-4">
+            <i data-lucide="compass" class="text-coast-500 w-6 h-6"></i>
+            <span class="font-serif text-xl font-bold text-coast-900">WildCoast</span>
+        </div>
+        <p class="text-gray-500 text-sm">Designed & Developed by <span class="font-bold text-coast-800">Aon</span>. Portfolio Example.</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Database Mock ---
+        const regions = {
+            'north': { name: 'North Point', desc: 'Rugged cliffs, hidden coves, and dramatic sunsets.' },
+            'east':  { name: 'East Bays', desc: 'Calm waters perfect for families and snorkeling.' },
+            'south': { name: 'South Shores', desc: 'Expansive sandy stretches and excellent surf breaks.' }
+        };
+
+        const dbLocations = [
+            { id: 'l1', regionId: 'north', name: 'Whispering Cove', desc: 'A secluded rock beach accessible via a 15-minute hike down a forested trail. Known for its fascinating tide pools.', img: 'https://images.unsplash.com/photo-1616035252875-9b65744cb898?auto=format&fit=crop&q=80', facilities: ['Limited Parking', 'No Restrooms'], activities: ['Hiking', 'Tidepooling', 'Photography'] },
+            { id: 'l2', regionId: 'north', name: 'Smugglers Point', desc: 'Dramatic sea stacks and strong currents. Strictly for sightseeing and experienced hikers.', img: 'https://images.unsplash.com/photo-1542332213-31f87348057f?auto=format&fit=crop&q=80', facilities: ['Parking Viewpoint'], activities: ['Sightseeing'] },
+            { id: 'l3', regionId: 'east', name: 'Crescent Bay', desc: 'The most popular destination in the East. Soft white sand, shallow turquoise waters, and plenty of amenities.', img: 'https://images.unsplash.com/photo-1520483601560-389dff434fdf?auto=format&fit=crop&q=80', facilities: ['Large Parking', 'Restrooms', 'Cafe', 'Lifeguard'], activities: ['Swimming', 'Snorkeling', 'Picnic'] },
+            { id: 'l4', regionId: 'south', name: 'Surfers Reach', desc: 'Consistent swells make this the premier spot for local surfers. Wide beach with fire pits.', img: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&q=80', facilities: ['Parking', 'Showers', 'Restrooms'], activities: ['Surfing', 'Bonfires', 'Volleyball'] }
+        ];
+
+        // --- Navigation Logic ---
+        function hideAllViews() {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            window.scrollTo(0, 0);
+        }
+
+        function navigate(viewId) {
+            hideAllViews();
+            if(viewId === 'map-view') {
+                document.getElementById('view-home').classList.add('active');
+                setTimeout(() => document.getElementById('map-section').scrollIntoView(), 100);
+            } else {
+                document.getElementById('view-' + viewId).classList.add('active');
+            }
+        }
+
+        // --- View Renderers ---
+        function loadRegion(regionId) {
+            const region = regions[regionId];
+            const locs = dbLocations.filter(l => l.regionId === regionId);
+            
+            document.getElementById('region-title').textContent = region.name;
+            document.getElementById('region-desc').textContent = region.desc;
+            document.getElementById('region-count').textContent = locs.length;
+
+            const grid = document.getElementById('region-locations-grid');
+            grid.innerHTML = locs.map(createCardHTML).join('');
+            
+            lucide.createIcons();
+            navigate('region');
+        }
+
+        // The core "Template" injector requested by the client logic
+        function loadLocationTemplate(locId) {
+            const loc = dbLocations.find(l => l.id === locId);
+            if(!loc) return;
+
+            document.getElementById('loc-image').src = loc.img;
+            document.getElementById('loc-region-tag').textContent = regions[loc.regionId].name;
+            document.getElementById('loc-title').textContent = loc.name;
+            document.getElementById('loc-desc').textContent = loc.desc;
+
+            // Render lists
+            const facList = document.getElementById('loc-facilities');
+            facList.innerHTML = loc.facilities.map(f => `<li class="flex items-center gap-3 text-gray-700"><div class="w-1.5 h-1.5 rounded-full bg-coast-500"></div> ${f}</li>`).join('');
+
+            const actList = document.getElementById('loc-activities');
+            actList.innerHTML = loc.activities.map(a => `<span class="bg-white px-4 py-2 rounded-full text-sm font-bold text-coast-800 shadow-sm border border-sand-200">${a}</span>`).join('');
+
+            navigate('location');
+        }
+
+        // --- Search & Filter Logic ---
+        function executeSearch() {
+            const query = document.getElementById('hero-search').value;
+            document.getElementById('main-search-input').value = query;
+            navigate('search');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('main-search-input').value.toLowerCase();
+            const facility = document.getElementById('facility-filter').value;
+            
+            const results = dbLocations.filter(loc => {
+                const matchQuery = loc.name.toLowerCase().includes(query) || loc.desc.toLowerCase().includes(query) || loc.activities.some(a => a.toLowerCase().includes(query));
+                const matchFac = facility === "" || loc.facilities.some(f => f.includes(facility));
+                return matchQuery && matchFac;
+            });
+
+            document.getElementById('search-count').textContent = results.length;
+            const grid = document.getElementById('search-results-grid');
+            
+            if(results.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-400">No locations found matching your criteria.</div>`;
+            } else {
+                grid.innerHTML = results.map(createCardHTML).join('');
+            }
+            lucide.createIcons();
+        }
+
+        // --- UI Helpers ---
+        function createCardHTML(loc) {
+            return `
+                <div onclick="loadLocationTemplate('${loc.id}')" class="bg-white rounded-[24px] overflow-hidden shadow-sm border border-gray-100 cursor-pointer group hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden relative">
+                        <img src="${loc.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-coast-800">
+                            ${regions[loc.regionId].name}
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-serif font-bold text-coast-900 mb-2">${loc.name}</h4>
+                        <p class="text-gray-500 text-sm line-clamp-2 mb-4">${loc.desc}</p>
+                        <div class="flex items-center text-coast-500 text-sm font-bold gap-1 group-hover:gap-2 transition-all">
+                            Explore <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize map section preview
+        function initMapPreview() {
+            const list = document.getElementById('region-preview-list');
+            list.innerHTML = Object.entries(regions).map(([id, data]) => `
+                <div onclick="loadRegion('${id}')" class="bg-white p-6 rounded-2xl shadow-sm border border-sand-100 cursor-pointer hover:border-coast-500 transition group flex justify-between items-center">
+                    <div>
+                        <h4 class="text-xl font-bold text-coast-900">${data.name}</h4>
+                        <p class="text-sm text-gray-500">${dbLocations.filter(l=>l.regionId===id).length} locations</p>
+                    </div>
+                    <div class="bg-sand-100 p-3 rounded-full group-hover:bg-coast-500 group-hover:text-white transition">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Admin Form Logic (Proof of concept) ---
+        function openAdmin() { document.getElementById('admin-modal').classList.replace('hidden', 'flex'); }
+        function closeAdmin() { document.getElementById('admin-modal').classList.replace('flex', 'hidden'); }
+        
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const newId = 'loc_' + Date.now();
+            const newLoc = {
+                id: newId,
+                regionId: document.getElementById('new-region').value,
+                name: document.getElementById('new-name').value,
+                desc: document.getElementById('new-desc').value,
+                img: document.getElementById('new-img').value,
+                facilities: document.getElementById('new-facilities').value.split(',').map(s=>s.trim()).filter(Boolean),
+                activities: document.getElementById('new-activities').value.split(',').map(s=>s.trim()).filter(Boolean)
+            };
+            
+            dbLocations.push(newLoc);
+            closeAdmin();
+            initMapPreview(); // Update counts
+            loadLocationTemplate(newId); // Immediately show the template injected with new data
+        }
+
+        // Init
+        initMapPreview();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
